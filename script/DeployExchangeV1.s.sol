@@ -33,7 +33,13 @@ import {MakoFunder} from "../src/MakoFunder.sol";
 ///
 ///         It re-runs every read-back against the chain and requires each contract's runtime code to be exactly this
 ///         build's for these inputs at that address (immutables included), then prints the exchange's runtime code
-///         hash for the app's release record. The deploy receipt itself (status, contract address, block) is proven
+///         hash for the app's release record.
+///
+///         "Fresh" means NO PRIVILEGED SETTING HAS CHANGED since deployment (owner decision 2026-12-05, after Codex
+///         EXCHANGE_DEPLOY R1 F2): operators, resolver, admin hand-over, pause, the funder's keys and cap. Only the admin
+///         can change those, so the admin's history (exactly the two CREATEs) proves it. Anything any user may do on a live
+///         exchange (deposit, cancel their own orders, raise their own nonce, register their own order signer, send MON
+///         to the funder) is by design and outside this check. The deploy receipt itself (status, contract address, block) is proven
 ///         by the app's `pnpm verify:exchange-release`.
 contract DeployExchangeV1 is Script {
     uint256 public constant MONAD_TESTNET = 10143;

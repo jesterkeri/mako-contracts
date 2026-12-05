@@ -61,6 +61,17 @@ contract AdvDeployExchangeV1StateTest is Test {
         h.verifyDeployment(x, f);
     }
 
+    /// Owner decision 2026-12-05 (Codex EXCHANGE_DEPLOY R1 F2): "fresh" covers privileged settings only. A user acting on
+    /// their own account (here, raising their own nonce) changes no privileged setting, so the check still passes: this
+    /// pins the accepted scope, so it is not widened or narrowed by accident.
+    function test_verify_userActionsAreOutsideFreshness() public {
+        (MakoOutcomeExchangeV1 x, MakoFunder f) = h.run();
+        vm.prank(address(0xBEEF));
+        x.incrementNonce();
+        assertEq(x.nonces(address(0xBEEF)), 1);
+        h.verifyDeployment(x, f);
+    }
+
     /// Rule 4: fresh funder. A funder whose key list was used (a retired key can never be re-listed) is not fresh.
     function test_verify_refusesAFunderWithUsedKeyHistory() public {
         (MakoOutcomeExchangeV1 x, MakoFunder f) = h.run();
