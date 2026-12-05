@@ -94,19 +94,37 @@ contract DeployExchangeV1 is Script {
         if (f.owner() != admin) revert ReadBackMismatch("funder owner");
         if (f.cap() != 0) revert ReadBackMismatch("funder cap");
         if (f.recipient() != address(0)) revert ReadBackMismatch("funder recipient");
-        if (f.keysBalance() != 0) revert ReadBackMismatch("funder keys");
+        if (f.keys().length != 0) revert ReadBackMismatch("funder keys");
+        if (f.lastTopUpBlock() != 0) revert ReadBackMismatch("funder lastTopUpBlock");
         if (f.closed()) revert ReadBackMismatch("funder closed");
+    }
+
+    /// The admin's history: the exchange and the funder are the addresses its first two transactions created, and it
+    /// has sent nothing since. Only the admin can enable an operator, add or retire a funder key, set the cap, pause
+    /// or hand over a role, so this proves the pair is still fresh where getters cannot (an operator is a mapping
+    /// entry for any address; adversary on 2ca4408: an enabled operator and a listed funder key both passed).
+    function checkHistory(MakoOutcomeExchangeV1 x, MakoFunder f, address admin) public view {
+        if (address(x) != vm.computeCreateAddress(admin, 0)) {
+            revert ReadBackMismatch("exchange is not the admin's first deployment");
+        }
+        if (address(f) != vm.computeCreateAddress(admin, 1)) {
+            revert ReadBackMismatch("funder is not the admin's second deployment");
+        }
+        if (vm.getNonce(admin) != 2) revert ReadBackMismatch("admin sent other transactions");
     }
 
     function run() external returns (MakoOutcomeExchangeV1 x, MakoFunder f) {
         address admin = readAdmin();
         checkChain();
+        // A fresh key (owner decision): its first two transactions are the two deployments, as checkHistory requires.
+        if (vm.getNonce(admin) != 0) revert ReadBackMismatch("admin key is not fresh");
         vm.startBroadcast(admin);
         x = new MakoOutcomeExchangeV1(USDC, admin);
         f = new MakoFunder(0);
         vm.stopBroadcast();
         checkExchange(x, admin);
         checkFunder(f, admin);
+        checkHistory(x, f, admin);
         console.log("MakoOutcomeExchangeV1 (simulated or sent):", address(x));
         console.log("MakoFunder (simulated or sent):", address(f));
         console.log("After both land, run verifyDeployment(address,address) against the chain.");
@@ -130,6 +148,7 @@ contract DeployExchangeV1 is Script {
         if (xHash != xRef) revert WrongRuntimeCode("exchange", xHash, xRef);
         bytes32 fRef = referenceCodeHash("MakoFunder.sol:MakoFunder", abi.encode(uint256(0)), address(f), admin);
         if (fHash != fRef) revert WrongRuntimeCode("funder", fHash, fRef);
+        checkHistory(x, f, admin);
         console.log("PASS: both contracts are this build, configured as decided.");
         console.log("exchange runtimeCodeHash:");
         console.logBytes32(xHash);

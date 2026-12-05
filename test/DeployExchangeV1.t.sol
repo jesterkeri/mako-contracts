@@ -59,6 +59,21 @@ contract DeployExchangeV1Test is Test {
         assertEq(fh, address(f).codehash);
     }
 
+    function test_run_refusesAKeyThatHasSentBefore() public {
+        vm.setNonce(ADMIN, 1);
+        vm.expectRevert(abi.encodeWithSelector(DeployExchangeV1.ReadBackMismatch.selector, "admin key is not fresh"));
+        h.run();
+    }
+
+    function test_verify_refusesAnyLaterAdminTransaction() public {
+        (MakoOutcomeExchangeV1 x, MakoFunder f) = _deploy();
+        vm.setNonce(ADMIN, 3);
+        vm.expectRevert(
+            abi.encodeWithSelector(DeployExchangeV1.ReadBackMismatch.selector, "admin sent other transactions")
+        );
+        h.verifyDeployment(x, f);
+    }
+
     function test_refusesAnotherChain() public {
         vm.chainId(1);
         vm.expectRevert(abi.encodeWithSelector(DeployExchangeV1.WrongChain.selector, uint256(1)));
@@ -73,17 +88,18 @@ contract DeployExchangeV1Test is Test {
 
     function test_checksummed_refusesLowercaseAndTypos() public {
         assertEq(h.checksummed("0x534b2f3A21130d7a60830c2Df862319e593943A3"), h.USDC());
-        vm.expectRevert();
+        vm.expectPartialRevert(DeployExchangeV1.NotChecksummed.selector);
         h.checksummed("0x534b2f3a21130d7a60830c2df862319e593943a3");
-        vm.expectRevert();
+        vm.expectPartialRevert(DeployExchangeV1.NotChecksummed.selector);
         h.checksummed("0x534B2f3A21130d7a60830c2Df862319e593943A3");
     }
 
     /// An exchange whose TREASURY is not the admin is refused (the owner chose treasury = admin).
     function test_verify_refusesAnotherTreasury() public {
         (, MakoFunder f) = _deploy();
+        address usdc = h.USDC(); // read first: a call here would consume the prank
         vm.prank(ADMIN);
-        MakoOutcomeExchangeV1 other = new MakoOutcomeExchangeV1(h.USDC(), address(0xBEEF));
+        MakoOutcomeExchangeV1 other = new MakoOutcomeExchangeV1(usdc, address(0xBEEF));
         vm.expectRevert(abi.encodeWithSelector(DeployExchangeV1.ReadBackMismatch.selector, "TREASURY"));
         h.verifyDeployment(other, f);
     }
@@ -91,8 +107,9 @@ contract DeployExchangeV1Test is Test {
     /// An exchange deployed by another key has another admin and resolver.
     function test_verify_refusesAnotherDeployer() public {
         (, MakoFunder f) = _deploy();
+        address usdc = h.USDC(); // read first: a call here would consume the prank
         vm.prank(address(0xBAD));
-        MakoOutcomeExchangeV1 other = new MakoOutcomeExchangeV1(h.USDC(), ADMIN);
+        MakoOutcomeExchangeV1 other = new MakoOutcomeExchangeV1(usdc, ADMIN);
         vm.expectRevert(abi.encodeWithSelector(DeployExchangeV1.ReadBackMismatch.selector, "admin"));
         h.verifyDeployment(other, f);
     }
