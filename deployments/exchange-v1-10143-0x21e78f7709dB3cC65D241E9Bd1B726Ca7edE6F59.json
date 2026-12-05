@@ -1,0 +1,27 @@
+{
+  "admin": "0x2760a44a6b3c7147F4179672D07adcB6c0f214D7",
+  "adminNonceAfter": 2,
+  "chainId": 10143,
+  "exchange": {
+    "address": "0x21e78f7709dB3cC65D241E9Bd1B726Ca7edE6F59",
+    "constructorArgs": "(usdc 0x534b2f3A21130d7a60830c2Df862319e593943A3, treasury 0x2760a44a6b3c7147F4179672D07adcB6c0f214D7)",
+    "deployBlock": 85569678,
+    "deployTransaction": "0x3761678d64d2b2106e6e8c67f4c95af851332912fa00e421fd1ca02238a21314",
+    "runtimeCodeHash": "0x4d4dbd1b48382d32d6d31abb7700fdd783ca5196bd872ea297fbb1d34fe15d6d",
+    "state": "admin = resolver = TREASURY = admin key; pendingAdmin 0; not paused; 0 markets; treasuryBalance 0; no operator enabled"
+  },
+  "funder": {
+    "address": "0x8BD1540E1d41809F7f5D92F5D94a2bB2F5C0ff1C",
+    "constructorArgs": "(cap 0)",
+    "deployBlock": 85569681,
+    "deployTransaction": "0x6e458621070b2868b6c245319431161e809b7e8e11d9765ca8a01b09d1ac5686",
+    "runtimeCodeHash": "0x1f39d27d7e8bda542c56cc2b68f893d15c3485282bb642130dbb9938a09f80d5",
+    "state": "owner = admin key; cap 0 (no top-up until plan Q9); no key listed; recipient 0; lastTopUpBlock 0; not closed"
+  },
+  "kind": "verified deployment: DeployExchangeV1.verifyDeployment PASS against the chain (read-backs, code identity built at the deployed address with the admin as sender, admin history = exactly these two CREATEs); runtime hashes also re-measured with cast keccak(cast code)",
+  "ownerDecisions": "2026-12-05: fresh testnet-only admin key; TREASURY = admin; funder cap 0; matcher not deployed until its Codex SHIP and operations-track approval",
+  "sourceCommit": "3ca02b0 (feat/deploy-exchange-v1)",
+  "usdc": "0x534b2f3A21130d7a60830c2Df862319e593943A3",
+  "usdcCodeHash": "0x96215e6049ed615cdc22fea7701e85458a8e51a2df3e7d45e8f9fa1d521b5a78",
+  "verifiedAtBlock": 85576399
+}
